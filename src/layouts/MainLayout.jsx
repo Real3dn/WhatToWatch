@@ -57,10 +57,10 @@ export default function MainLayout() {
         <div className="flex items-center gap-8">
           {/* Clickable Brand Logo */}
           <Link to="/" className="flex items-center gap-2 tracking-wide font-black text-xl md:text-2xl text-red-600 transition hover:scale-105">
-            <span>Real3dn</span>
-            <span className="text-white font-medium text-sm md:text-base border border-red-600 px-1.5 py-0.5 rounded bg-red-600/10">
+            <span>ADNAN MOVIE TIME</span>
+            {/* <span className="text-white font-medium text-sm md:text-base border border-red-600 px-1.5 py-0.5 rounded bg-red-600/10">
               What To Watch
-            </span>
+            </span> */}
           </Link>
 
           {/* Desktop Navigation Links */}
