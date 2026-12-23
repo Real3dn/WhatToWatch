@@ -41,6 +41,11 @@ A premium Netflix-inspired Movie Discovery web application built with React, Vit
    npm run build
    ```
 
+## "Available" badge
+
+Titles listed in `public/library.json` get an "Available" badge. The private what-to-watch-admin app
+writes that file. It holds only TMDB IDs and episode counts, and everyone who opens the site can read it.
+
 ## Shared lists (Watch Later / Watched)
 
 Everyone sees the same two lists. Reading is public; changing them needs a passcode.

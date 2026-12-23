@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { getImageUrl } from '../../../config/tmdb';
 import { useMarks } from '../../../hooks/useMarks';
+import AvailableBadge from '../../../components/AvailableBadge';
 import RatingBadge from '../../../components/RatingBadge';
 
 /**
@@ -58,6 +59,7 @@ export default function HeroBanner({ movie, isLoading }) {
         </h1>
 
         <div className="flex items-center gap-3">
+          <AvailableBadge type="movie" id={id} large />
           <RatingBadge rating={vote_average} />
           {releaseYear && <span className="text-sm font-semibold text-zinc-300">{releaseYear}</span>}
           <span className="text-xs uppercase font-extrabold tracking-widest text-red-500 border border-red-500/30 bg-red-500/10 px-1.5 py-0.5 rounded">

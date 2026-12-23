@@ -6,6 +6,7 @@ import { getImageUrl } from '../../../config/tmdb';
 import { useAppStore } from '../../../store/useAppStore';
 import { omdbService } from '../../../services/omdbService';
 import MarkButton from '../../../components/MarkButton';
+import AvailableBadge from '../../../components/AvailableBadge';
 import RatingBadge from '../../../components/RatingBadge';
 import GenreBadge from '../../../components/GenreBadge';
 import ActorCard from '../../../components/ActorCard';
@@ -190,6 +191,7 @@ export default function MovieDetailPage() {
           <h1 className="text-3xl md:text-5xl font-black text-white leading-tight">{movie.title}</h1>
 
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
+            <AvailableBadge type="movie" id={movie.id} large />
             <RatingBadge rating={movie.vote_average} />
             {rtRating && (
               <span className="text-xs md:text-sm font-extrabold flex items-center gap-1 text-zinc-200 border border-zinc-800 bg-zinc-950/40 px-2 py-0.5 rounded" title="Rotten Tomatoes Score">

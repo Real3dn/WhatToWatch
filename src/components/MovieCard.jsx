@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { useMarks } from '../hooks/useMarks';
 import { getImageUrl } from '../config/tmdb';
+import AvailableBadge from './AvailableBadge';
 import RatingBadge from './RatingBadge';
 
 /**
@@ -95,11 +96,14 @@ export default function MovieCard({ item, typeOverride }) {
           </div>
         )}
 
-        {isWatched && (
-          <span className="absolute top-2 left-2 bg-green-600 text-white text-[10px] font-bold rounded px-1.5 py-0.5">
-            ✓ Watched
-          </span>
-        )}
+        <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
+          <AvailableBadge type={mediaType} id={item.id} />
+          {isWatched && (
+            <span className="bg-green-600 text-white text-[10px] font-bold rounded px-1.5 py-0.5">
+              ✓ Watched
+            </span>
+          )}
+        </div>
 
         {/* Hover info overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3 gap-2">
