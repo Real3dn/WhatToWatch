@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { useMarks } from '../hooks/useMarks';
+import { useRtScore } from '../hooks/useRtScore';
 import { getImageUrl } from '../config/tmdb';
 import AvailableBadge from './AvailableBadge';
 import RatingBadge from './RatingBadge';
@@ -15,9 +16,11 @@ export default function MovieCard({ item, typeOverride }) {
   const { addFavorite, removeFavorite, isFavorite, addToRecentlyViewed } = useAppStore();
   const { isMarked, toggleMark } = useMarks();
 
+  const mediaType = typeOverride || item?.media_type || (item?.title || item?.release_date ? 'movie' : 'tv');
+  const rtRating = useRtScore(mediaType, item?.id);
+
   if (!item) return null;
 
-  const mediaType = typeOverride || item.media_type || (item.title || item.release_date ? 'movie' : 'tv');
   const title = item.title || item.name;
   const releaseDate = item.release_date || item.first_air_date;
   const releaseYear = releaseDate ? new Date(releaseDate).getFullYear() : '';
@@ -27,11 +30,6 @@ export default function MovieCard({ item, typeOverride }) {
   const markItem = { ...item, media_type: mediaType };
   const inWatch = isMarked('watchLater', markItem);
   const isWatched = isMarked('watched', markItem);
-
-  // Compute a dynamic but deterministic Rotten Tomatoes score based on the movie details
-  const rtRating = item.vote_average
-    ? Math.min(100, Math.max(15, Math.round(item.vote_average * 10 + (item.id % 12) - 6)))
-    : null;
 
   const handleFavoriteToggle = (e) => {
     e.preventDefault();
@@ -76,7 +74,7 @@ export default function MovieCard({ item, typeOverride }) {
     <Link
       to={detailPath}
       onClick={handleCardClick}
-      className="group relative flex flex-col gap-2 shrink-0 w-36 sm:w-44 md:w-52 overflow-hidden rounded-lg bg-zinc-950/40 border border-zinc-800/40 hover:border-zinc-700/60 transition-all duration-300"
+      className="group relative flex flex-col gap-2 shrink-0 w-36 sm:w-44 md:w-52 max-w-full overflow-hidden rounded-lg bg-zinc-950/40 border border-zinc-800/40 hover:border-zinc-700/60 transition-all duration-300"
     >
       {/* Poster container */}
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-zinc-900 rounded-t-lg">
@@ -152,7 +150,7 @@ export default function MovieCard({ item, typeOverride }) {
 
           <div className="flex items-center gap-2">
             <RatingBadge rating={item.vote_average} />
-            {rtRating && <span className="text-[10px] text-zinc-300 font-black flex items-center gap-0.5">🍅 {rtRating}%</span>}
+            {rtRating && <span className="text-[10px] text-zinc-300 font-black flex items-center gap-0.5">🍅 {rtRating}</span>}
             {releaseYear && <span className="text-[10px] text-zinc-350 font-bold ml-auto">{releaseYear}</span>}
           </div>
           
@@ -172,7 +170,7 @@ export default function MovieCard({ item, typeOverride }) {
           {item.vote_average > 0 && (
             <span className="text-zinc-400 flex items-center gap-1.5">
               <span>★ {item.vote_average.toFixed(1)}</span>
-              {rtRating && <span className="text-zinc-300 font-semibold flex items-center gap-0.5">🍅 {rtRating}%</span>}
+              {rtRating && <span className="text-zinc-300 font-semibold flex items-center gap-0.5">🍅 {rtRating}</span>}
             </span>
           )}
         </div>

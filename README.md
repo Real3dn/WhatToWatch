@@ -8,7 +8,7 @@ A premium Netflix-inspired Movie Discovery web application built with React, Vit
 - **Advanced Search**: Live search with category breakdown (Movies, TV Shows, People) and persistent search history.
 - **Discovery Engine**: Custom genre toggles with infinite scroll pagination, language filters, release year, and ratings thresholds.
 - **Zustand State Store**: Synchronized and persisted Watchlist and Favorites items in LocalStorage.
-- **Deep Integrations**: Actor biographies, complete TV/Movie details, interactive carousels, and external public rating systems (IMDb, Rotten Tomatoes, Letterboxd).
+- **Deep Integrations**: Actor biographies, complete TV/Movie details, interactive carousels, and real ratings from IMDb, Rotten Tomatoes and Metacritic.
 
 ## Tech Stack
 
@@ -40,6 +40,13 @@ A premium Netflix-inspired Movie Discovery web application built with React, Vit
    ```bash
    npm run build
    ```
+
+## Ratings
+
+- **Cards**: Rotten Tomatoes scores come from [Wikidata](https://www.wikidata.org) (free, no key).
+- **Detail pages**: Rotten Tomatoes, Metacritic and IMDb come from [OMDb](https://www.omdbapi.com) (free key, 1,000 requests a day), with Wikidata as backup for Rotten Tomatoes.
+
+If no source has a score, none is shown. Most series have no Rotten Tomatoes score in either source.
 
 ## "Available" badge
 

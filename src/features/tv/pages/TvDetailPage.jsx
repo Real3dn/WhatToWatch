@@ -5,6 +5,7 @@ import { tmdbService } from '../../../services/tmdbService';
 import { getImageUrl } from '../../../config/tmdb';
 import { useAppStore } from '../../../store/useAppStore';
 import { omdbService } from '../../../services/omdbService';
+import { useRtScore } from '../../../hooks/useRtScore';
 import MarkButton from '../../../components/MarkButton';
 import AvailableBadge from '../../../components/AvailableBadge';
 import RatingBadge from '../../../components/RatingBadge';
@@ -35,6 +36,9 @@ export default function TvDetailPage() {
     queryFn: () => omdbService.getRatings(tv?.external_ids?.imdb_id),
     enabled: !!tv?.external_ids?.imdb_id,
   });
+
+  // Backup for when OMDb has no Rotten Tomatoes score or its daily limit is used up
+  const wikidataRtScore = useRtScore('tv', tv?.id);
 
   // Track Recently Viewed state
   useEffect(() => {
@@ -79,24 +83,10 @@ export default function TvDetailPage() {
   const posterUrl = getImageUrl(tv.poster_path, 'original');
   const releaseYear = tv.first_air_date ? new Date(tv.first_air_date).getFullYear() : 'N/A';
 
-  // Calculate/retrieve actual ratings from OMDb (or use fallback calculations)
-  const rtRating = omdbRatings?.rottenTomatoes 
-    ? omdbRatings.rottenTomatoes 
-    : tv.vote_average
-      ? `${Math.min(100, Math.max(15, Math.round(tv.vote_average * 10 + (tv.id % 12) - 6)))}%`
-      : null;
-
-  const metacriticRating = omdbRatings?.metacritic
-    ? omdbRatings.metacritic
-    : tv.vote_average
-      ? `${Math.min(100, Math.max(15, Math.round(tv.vote_average * 10 + (tv.id % 8) - 4)))}%`
-      : null;
-
-  const imdbRating = omdbRatings?.imdb
-    ? omdbRatings.imdb
-    : tv.vote_average
-      ? `${tv.vote_average.toFixed(1)}/10`
-      : null;
+  // Real ratings only: a rating nobody has published stays hidden
+  const rtRating = omdbRatings?.rottenTomatoes ?? wikidataRtScore;
+  const metacriticRating = omdbRatings?.metacritic;
+  const imdbRating = omdbRatings?.imdb;
 
   // Find trailer YouTube key
   const trailerVideo = tv.videos?.results?.find(

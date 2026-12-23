@@ -5,6 +5,7 @@ import { tmdbService } from '../../../services/tmdbService';
 import { getImageUrl } from '../../../config/tmdb';
 import { useAppStore } from '../../../store/useAppStore';
 import { omdbService } from '../../../services/omdbService';
+import { useRtScore } from '../../../hooks/useRtScore';
 import MarkButton from '../../../components/MarkButton';
 import AvailableBadge from '../../../components/AvailableBadge';
 import RatingBadge from '../../../components/RatingBadge';
@@ -35,6 +36,9 @@ export default function MovieDetailPage() {
     queryFn: () => omdbService.getRatings(movie?.imdb_id),
     enabled: !!movie?.imdb_id,
   });
+
+  // Backup for when OMDb has no Rotten Tomatoes score or its daily limit is used up
+  const wikidataRtScore = useRtScore('movie', movie?.id);
 
   // Track Recently Viewed on successful retrieval
   useEffect(() => {
@@ -79,25 +83,11 @@ export default function MovieDetailPage() {
   const posterUrl = getImageUrl(movie.poster_path, 'original');
   const releaseYear = movie.release_date ? new Date(movie.release_date).getFullYear() : 'N/A';
   
-  // Calculate/retrieve actual ratings from OMDb (or use fallback calculations)
-  const rtRating = omdbRatings?.rottenTomatoes 
-    ? omdbRatings.rottenTomatoes 
-    : movie.vote_average
-      ? `${Math.min(100, Math.max(15, Math.round(movie.vote_average * 10 + (movie.id % 12) - 6)))}%`
-      : null;
+  // Real ratings only: a rating nobody has published stays hidden
+  const rtRating = omdbRatings?.rottenTomatoes ?? wikidataRtScore;
+  const metacriticRating = omdbRatings?.metacritic;
+  const imdbRating = omdbRatings?.imdb;
 
-  const metacriticRating = omdbRatings?.metacritic
-    ? omdbRatings.metacritic
-    : movie.vote_average
-      ? `${Math.min(100, Math.max(15, Math.round(movie.vote_average * 10 + (movie.id % 8) - 4)))}%`
-      : null;
-
-  const imdbRating = omdbRatings?.imdb
-    ? omdbRatings.imdb
-    : movie.vote_average
-      ? `${movie.vote_average.toFixed(1)}/10`
-      : null;
-  
   // Format Runtime (e.g. 132 mins -> 2h 12m)
   const formatRuntime = (mins) => {
     if (!mins) return 'N/A';
