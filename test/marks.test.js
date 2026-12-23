@@ -63,3 +63,47 @@ test('a Redis failure is an error, not an empty list', async () => {
   globalThis.fetch = async () => Response.json({ error: 'quota' }, { status: 400 });
   assert.equal((await GET()).status, 500);
 });
+
+const vote = (name, value, item = movie) => post({ list: undefined, marked: undefined, name, vote: value, item });
+const votes = async () => (await lists()).votes;
+
+test('each friend has one vote per title, and can change or take it back', async () => {
+  await post();
+  await Promise.all([vote('Sara', 'yes'), vote('أحمد', 'no')]);
+  assert.deepEqual(await votes(), { 'movie:603': { Sara: 'yes', أحمد: 'no' } });
+  await vote('أحمد', 'yes');
+  await vote(' Sara ', null);
+  assert.deepEqual(await votes(), { 'movie:603': { أحمد: 'yes' } });
+});
+
+test('votes disappear with the title and do not come back with it', async () => {
+  await post();
+  await vote('Sara', 'no');
+  await post(); // already on the list: the votes stay
+  assert.deepEqual(await votes(), { 'movie:603': { Sara: 'no' } });
+  await post({ marked: false });
+  assert.deepEqual(await votes(), {});
+  await post();
+  assert.deepEqual(await votes(), {});
+});
+
+test('only titles on the watch later list can be voted on', async () => {
+  assert.equal((await vote('Sara', 'yes')).status, 409);
+  await post();
+  assert.equal((await vote('Sara', 'yes', show)).status, 409);
+  assert.deepEqual(await votes(), {});
+});
+
+test('bad votes and nicknames are refused', async () => {
+  await post();
+  for (const [name, value] of [['', 'yes'], ['  ', 'yes'], ['a|b', 'yes'], ['a'.repeat(21), 'yes'], ['a\nb', 'yes'], [5, 'yes'], ['Sara', 'maybe']]) {
+    assert.equal((await vote(name, value)).status, 400, JSON.stringify([name, value]));
+  }
+  assert.equal((await post({ passcode: 'nope', name: 'Sara', vote: 'yes' })).status, 401);
+});
+
+test('a nickname cannot break the page', async () => {
+  await post();
+  await vote('__proto__', 'yes');
+  assert.deepEqual(Object.keys((await votes())['movie:603']), ['__proto__']);
+});

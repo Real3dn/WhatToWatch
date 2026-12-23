@@ -35,6 +35,3 @@ Thumbs.db
 
 # Miscellaneous
 *.local
-
-# Optional: ignore generated docs
-/docs
