@@ -2,22 +2,24 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppStore } from '../../../store/useAppStore';
 import { useMarks } from '../../../hooks/useMarks';
+import { usePageTitle } from '../../../hooks/usePageTitle';
+import { refOf } from '../../../utils/titles';
 import MovieCard from '../../../components/MovieCard';
 
 function Section({ title, items, empty }) {
   return (
     <section className="flex flex-col gap-4">
       <h2 className="text-xl font-bold text-white">
-        {title} <span className="text-zinc-500 text-base">({items.length})</span>
+        {title} <span className="text-zinc-400 text-base">({items.length})</span>
       </h2>
       {items.length > 0 ? (
         <div className="flex flex-wrap gap-4 md:gap-6">
           {items.map((item) => (
-            <MovieCard key={`${item.media_type}:${item.id}`} item={item} typeOverride={item.media_type} />
+            <MovieCard key={refOf(item)} item={item} typeOverride={item.media_type} />
           ))}
         </div>
       ) : (
-        <p className="text-sm text-zinc-500 py-6">{empty}</p>
+        <p className="text-sm text-zinc-400 py-6">{empty}</p>
       )}
     </section>
   );
@@ -27,6 +29,7 @@ function Section({ title, items, empty }) {
  * WatchlistPage renders the "watch later" and "watched" lists shared by everyone.
  */
 export default function WatchlistPage() {
+  usePageTitle('Our Lists');
   const { watchLater, watched, isLoading, isError, isMarked, setMark } = useMarks();
   const [isImporting, setIsImporting] = useState(false);
 
@@ -44,7 +47,7 @@ export default function WatchlistPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 md:px-12 py-8 min-h-[70vh] flex flex-col gap-8 select-none">
+    <div className="container mx-auto px-4 md:px-12 py-8 min-h-[70vh] flex flex-col gap-8">
       <div className="border-b border-zinc-800 pb-4">
         <h1 className="text-3xl font-black tracking-tight text-white uppercase border-l-4 border-red-600 pl-2">
           Our Lists
@@ -70,6 +73,11 @@ export default function WatchlistPage() {
                 {isImporting ? 'Adding...' : 'Share with everyone'}
               </button>
             </div>
+          )}
+          {watchLater.length > 0 && (
+            <Link to="/decide" className="self-start min-h-11 inline-flex items-center bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-6 rounded-md transition-colors">
+              Vote on this list
+            </Link>
           )}
           <Section title="Watch Later" items={watchLater} empty="Nothing here yet. Open a title and choose Watch Later." />
           <Section title="Watched" items={watched} empty="Nothing marked as watched yet." />

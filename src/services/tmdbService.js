@@ -1,97 +1,19 @@
 import tmdbClient from '../config/tmdb';
 
+const get = async (path, params) => (await tmdbClient.get(path, { params })).data;
+const EXTRAS = 'videos,credits,reviews,recommendations,similar';
+
 export const tmdbService = {
-  // --- FEED LISTS ---
-  getTrendingMovies: async (timeWindow = 'week') => {
-    const { data } = await tmdbClient.get(`/trending/movie/${timeWindow}`);
-    return data.results;
-  },
+  // One page of a list such as "/movie/popular": { results, page, total_pages }
+  getFeed: (feed, page = 1) => get(feed, { page }),
 
-  getTrendingTv: async (timeWindow = 'week') => {
-    const { data } = await tmdbClient.get(`/trending/tv/${timeWindow}`);
-    return data.results;
-  },
+  getMovieDetails: (id) => get(`/movie/${id}`, { append_to_response: EXTRAS }),
+  getTvDetails: (id) => get(`/tv/${id}`, { append_to_response: `${EXTRAS},external_ids` }),
+  getActorDetails: (id) => get(`/person/${id}`, { append_to_response: 'combined_credits,images' }),
 
-  getPopularMovies: async (page = 1) => {
-    const { data } = await tmdbClient.get('/movie/popular', { params: { page } });
-    return data.results;
-  },
+  searchMulti: (query) => get('/search/multi', { query }),
 
-  getPopularTv: async (page = 1) => {
-    const { data } = await tmdbClient.get('/tv/popular', { params: { page } });
-    return data.results;
-  },
-
-  getTopRatedMovies: async (page = 1) => {
-    const { data } = await tmdbClient.get('/movie/top_rated', { params: { page } });
-    return data.results;
-  },
-
-  getTopRatedTv: async (page = 1) => {
-    const { data } = await tmdbClient.get('/tv/top_rated', { params: { page } });
-    return data.results;
-  },
-
-  getUpcomingMovies: async (page = 1) => {
-    const { data } = await tmdbClient.get('/movie/upcoming', { params: { page } });
-    return data.results;
-  },
-
-  getNowPlayingMovies: async (page = 1) => {
-    const { data } = await tmdbClient.get('/movie/now_playing', { params: { page } });
-    return data.results;
-  },
-
-  // --- DETAILS ---
-  getMovieDetails: async (id) => {
-    const { data } = await tmdbClient.get(`/movie/${id}`, {
-      params: {
-        append_to_response: 'videos,credits,reviews,recommendations,similar,images',
-      },
-    });
-    return data;
-  },
-
-  getTvDetails: async (id) => {
-    const { data } = await tmdbClient.get(`/tv/${id}`, {
-      params: {
-        append_to_response: 'videos,credits,reviews,recommendations,similar,images,external_ids',
-      },
-    });
-    return data;
-  },
-
-  getActorDetails: async (id) => {
-    const { data } = await tmdbClient.get(`/person/${id}`, {
-      params: {
-        append_to_response: 'combined_credits,images',
-      },
-    });
-    return data;
-  },
-
-  // --- SEARCH ---
-  searchMulti: async (query, page = 1) => {
-    const { data } = await tmdbClient.get('/search/multi', {
-      params: { query, page },
-    });
-    return data;
-  },
-
-  // --- GENRES ---
-  getMovieGenres: async () => {
-    const { data } = await tmdbClient.get('/genre/movie/list');
-    return data.genres;
-  },
-
-  getTvGenres: async () => {
-    const { data } = await tmdbClient.get('/genre/tv/list');
-    return data.genres;
-  },
-
-  // --- DISCOVER / ADVANCED FILTERING ---
-  discoverContent: async (type = 'movie', params = {}) => {
-    const { data } = await tmdbClient.get(`/discover/${type}`, { params });
-    return data;
-  },
+  getMovieGenres: async () => (await get('/genre/movie/list')).genres,
+  getTvGenres: async () => (await get('/genre/tv/list')).genres,
+  discoverContent: (type, params) => get(`/discover/${type}`, params),
 };

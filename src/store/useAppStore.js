@@ -1,37 +1,30 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { refOf, toCard } from '../utils/titles';
 
 export const useAppStore = create(
   persist(
     (set, get) => ({
-      favorites: [], // list of movie/tv objects: { id, title, name, poster_path, media_type, vote_average, release_date, first_air_date }
-      watchlist: [], // old private list, read only so it can be moved to the shared one (see useMarks). Items: movie/tv objects: { id, title, name, poster_path, media_type, vote_average, release_date, first_air_date }
-      recentlyViewed: [], // list of movie/tv objects: { id, title, name, poster_path, media_type, vote_average }
-      searchHistory: [], // list of search terms (strings)
+      favorites: [], // cards, see toCard
+      watchlist: [], // old private list, read only so it can be moved to the shared one (see WatchlistPage)
+      recentlyViewed: [], // cards
+      searchHistory: [], // search terms
+      nickname: '', // shown next to this person's votes
 
-      // Favorites Actions
-      addFavorite: (item) => {
-        const favorites = get().favorites;
-        if (!favorites.some((f) => f.id === item.id)) {
-          set({ favorites: [item, ...favorites] });
-        }
+      toggleFavorite: (item) => {
+        const { favorites, isFavorite } = get();
+        set({
+          favorites: isFavorite(item)
+            ? favorites.filter((f) => refOf(f) !== refOf(item))
+            : [toCard(item), ...favorites],
+        });
       },
-      removeFavorite: (id) => {
-        set({ favorites: get().favorites.filter((f) => f.id !== id) });
-      },
-      isFavorite: (id) => {
-        return get().favorites.some((f) => f.id === id);
-      },
+      isFavorite: (item) => get().favorites.some((f) => refOf(f) === refOf(item)),
 
-      // Recently Viewed Actions
       addToRecentlyViewed: (item) => {
-        const recentlyViewed = get().recentlyViewed;
-        const filtered = recentlyViewed.filter((r) => r.id !== item.id);
+        const others = get().recentlyViewed.filter((r) => refOf(r) !== refOf(item));
         // Keep only the most recent 20 items to prevent local storage bloat
-        set({ recentlyViewed: [item, ...filtered].slice(0, 20) });
-      },
-      clearRecentlyViewed: () => {
-        set({ recentlyViewed: [] });
+        set({ recentlyViewed: [toCard(item), ...others].slice(0, 20) });
       },
 
       // Search History Actions

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate, useLocation, useNavigationType } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
+import FriendDialog from '../components/FriendDialog';
 import { useMarks } from '../hooks/useMarks';
 
 export default function MainLayout() {
@@ -9,6 +10,7 @@ export default function MainLayout() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const navigationType = useNavigationType();
 
   const watchLaterCount = useMarks().watchLater.length;
   const favoritesCount = useAppStore((state) => state.favorites.length);
@@ -26,10 +28,11 @@ export default function MainLayout() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile navigation on route change
+  // A new page closes the menu and starts at the top. Back keeps the old scroll position
   useEffect(() => {
     setIsMobileMenuOpen(false);
-  }, [location.pathname]);
+    if (navigationType !== 'POP') window.scrollTo(0, 0);
+  }, [location.pathname, navigationType]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -44,7 +47,7 @@ export default function MainLayout() {
     { to: '/popular', label: 'Popular' },
     { to: '/top-rated', label: 'Top Rated' },
     { to: '/upcoming', label: 'Upcoming' },
-    { to: '/genres', label: 'Browse Genres' },
+    { to: '/genres', label: 'Discover' },
   ];
 
   return (
@@ -55,17 +58,14 @@ export default function MainLayout() {
           isScrolled ? 'bg-zinc-950 shadow-md' : 'bg-gradient-to-b from-zinc-950/80 to-transparent'
         }`}
       >
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-8 min-w-0">
           {/* Clickable Brand Logo */}
-          <Link to="/" className="flex items-center gap-2 tracking-wide font-black text-xl md:text-2xl text-red-600 transition hover:scale-105">
+          <Link to="/" className="flex items-center gap-2 tracking-wide font-black text-base sm:text-xl md:text-2xl text-red-600 transition hover:scale-105">
             <span>ADNAN MOVIE TIME</span>
-            {/* <span className="text-white font-medium text-sm md:text-base border border-red-600 px-1.5 py-0.5 rounded bg-red-600/10">
-              What To Watch
-            </span> */}
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-zinc-300">
+          <nav className="hidden xl:flex items-center gap-5 text-sm font-medium text-zinc-300">
             {navLinks.map((link) => (
               <NavLink
                 key={link.to}
@@ -83,25 +83,30 @@ export default function MainLayout() {
         </div>
 
         {/* Action controls (Search, Lists, Mobile menu toggle) */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           {/* Quick Search Bar */}
           <form onSubmit={handleSearchSubmit} className="relative hidden md:block">
             <input
               type="text"
-              placeholder="Titles, people, genres..."
+              placeholder="Titles, people..."
+              aria-label="Search titles and people"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="bg-zinc-900/80 border border-zinc-700 text-sm rounded-full py-1.5 pl-4 pr-10 focus:outline-none focus:border-red-600 focus:bg-zinc-900 transition-all duration-300 w-48 focus:w-64"
             />
-            <button type="submit" className="absolute right-3 top-2 text-zinc-400 hover:text-white">
+            <button type="submit" aria-label="Search" className="absolute right-3 top-2 text-zinc-400 hover:text-white">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </button>
           </form>
 
+          <Link to="/decide" className="inline-flex items-center min-h-10 px-4 rounded-md bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition-colors">
+            Decide
+          </Link>
+
           {/* Favorites Link */}
-          <Link to="/favorites" className="relative p-2 text-zinc-300 hover:text-red-500 transition-colors duration-200" title="Favorites">
+          <Link to="/favorites" className="hidden sm:block relative p-2 text-zinc-300 hover:text-red-500 transition-colors duration-200" title="Favorites">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
             </svg>
@@ -127,7 +132,7 @@ export default function MainLayout() {
           {/* Mobile Navigation Toggle Button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 text-zinc-300 hover:text-white focus:outline-none"
+            className="xl:hidden p-2 text-zinc-300 hover:text-white focus:outline-none"
             aria-label="Toggle menu"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,17 +148,18 @@ export default function MainLayout() {
 
       {/* Mobile Drawer Overlay / Menu */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-zinc-950/95 flex flex-col justify-center items-center gap-6 lg:hidden animate-fade-in">
+        <div className="fixed inset-0 z-40 bg-zinc-950/95 flex flex-col justify-center items-center gap-6 xl:hidden">
           {/* Quick Search in mobile menu */}
           <form onSubmit={handleSearchSubmit} className="relative w-72 mb-4">
             <input
               type="text"
               placeholder="Search..."
+              aria-label="Search titles and people"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="bg-zinc-950 border border-zinc-700 text-base rounded-full py-2 pl-4 pr-10 focus:outline-none focus:border-red-600 w-full"
             />
-            <button type="submit" className="absolute right-3 top-2.5 text-zinc-400 hover:text-white">
+            <button type="submit" aria-label="Search" className="absolute right-3 top-2.5 text-zinc-400 hover:text-white">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
@@ -181,13 +187,15 @@ export default function MainLayout() {
         </div>
       )}
 
+      <FriendDialog />
+
       {/* Main Content Area */}
       <main className="flex-grow pt-20 pb-16">
         <Outlet />
       </main>
 
       {/* Footer */}
-      <footer className="bg-zinc-950 text-zinc-500 text-center py-8 text-xs border-t border-zinc-800">
+      <footer className="bg-zinc-950 text-zinc-400 text-center py-8 text-xs border-t border-zinc-800">
         <div className="max-w-4xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
           <p>© {new Date().getFullYear()} Real3dn What To Watch. Powered by TMDB API. Built with React & Tailwind CSS.</p>
           <div className="flex gap-4">

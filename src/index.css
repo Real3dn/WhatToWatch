@@ -7,6 +7,9 @@
   --color-netflix-deep-black: #0a0a0a;
 }
 
+/* Only for devices with a mouse: "hidden can-hover:flex" */
+@custom-variant can-hover (@media (hover: hover));
+
 /* Custom scrollbar configurations */
 ::-webkit-scrollbar {
   width: 8px;

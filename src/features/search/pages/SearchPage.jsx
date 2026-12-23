@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { tmdbService } from '../../../services/tmdbService';
 import { useDebounce } from '../../../hooks/useDebounce';
 import { useAppStore } from '../../../store/useAppStore';
+import { usePageTitle } from '../../../hooks/usePageTitle';
+import { refOf } from '../../../utils/titles';
 import MovieCard from '../../../components/MovieCard';
 import ActorCard from '../../../components/ActorCard';
 import SkeletonCard from '../../../components/SkeletonCard';
@@ -13,6 +15,7 @@ import SkeletonCard from '../../../components/SkeletonCard';
  * covering movies, TV shows, and cast personnel.
  */
 export default function SearchPage() {
+  usePageTitle('Search');
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
 
@@ -27,34 +30,21 @@ export default function SearchPage() {
     setInputQuery(searchParams.get('q') || '');
   }, [searchParams]);
 
-  // TanStack Query for debounced multi-search fetching
+  const query = debouncedQuery.trim();
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['search', debouncedQuery],
-    queryFn: () => tmdbService.searchMulti(debouncedQuery),
-    enabled: debouncedQuery.trim().length >= 2,
+    queryKey: ['search', query],
+    queryFn: () => tmdbService.searchMulti(query),
+    enabled: query.length > 0,
   });
+  const isWaiting = isLoading || inputQuery.trim() !== query;
 
-  // Add search term to history if results exist
-  useEffect(() => {
-    if (debouncedQuery.trim().length >= 2 && data?.results?.length > 0) {
-      addToSearchHistory(debouncedQuery);
-    }
-  }, [debouncedQuery, data, addToSearchHistory]);
-
-  const handleInputChange = (e) => {
-    const val = e.target.value;
-    setInputQuery(val);
-    if (val.trim()) {
-      setSearchParams({ q: val });
-    } else {
-      setSearchParams({});
-    }
+  // Replaces the address, so Back leaves the search instead of removing letters
+  const search = (text) => {
+    setInputQuery(text);
+    setSearchParams(text.trim() ? { q: text } : {}, { replace: true });
   };
-
-  const handleHistoryClick = (term) => {
-    setInputQuery(term);
-    setSearchParams({ q: term });
-  };
+  // Called when the search was useful (Enter, or a result was opened), so half-typed words are not kept
+  const remember = () => addToSearchHistory(inputQuery);
 
   const results = data?.results || [];
 
@@ -67,12 +57,20 @@ export default function SearchPage() {
   return (
     <div className="container mx-auto px-4 md:px-12 py-8 min-h-[75vh] flex flex-col gap-6">
       {/* Search Input Bar */}
-      <div className="relative max-w-2xl mx-auto w-full">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          remember();
+        }}
+        role="search"
+        className="relative max-w-2xl mx-auto w-full"
+      >
         <input
           type="text"
+          aria-label="Search"
           placeholder="Search movies, TV shows, or actors..."
           value={inputQuery}
-          onChange={handleInputChange}
+          onChange={(e) => search(e.target.value)}
           className="w-full bg-zinc-900 border-2 border-zinc-700 text-white rounded-full px-6 py-3 pl-12 pr-10 focus:outline-none focus:border-red-600 transition-colors duration-200 text-base md:text-lg shadow-lg"
           autoFocus
         />
@@ -81,10 +79,8 @@ export default function SearchPage() {
         </svg>
         {inputQuery && (
           <button
-            onClick={() => {
-              setInputQuery('');
-              setSearchParams({});
-            }}
+            type="button"
+            onClick={() => search('')}
             className="absolute right-4 top-4 text-zinc-400 hover:text-white"
             title="Clear search"
           >
@@ -93,7 +89,7 @@ export default function SearchPage() {
             </svg>
           </button>
         )}
-      </div>
+      </form>
 
       {/* Conditional Rendering: Empty search state (History & Recently Viewed) */}
       {!inputQuery.trim() ? (
@@ -110,29 +106,21 @@ export default function SearchPage() {
             </div>
             {searchHistory.length > 0 ? (
               <div className="flex flex-wrap gap-2 mt-1">
-                {searchHistory.map((term, index) => (
-                  <div
-                    key={index}
-                    className="inline-flex items-center gap-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold pl-3 pr-2 py-1.5 rounded-full transition duration-200 cursor-pointer"
-                    onClick={() => handleHistoryClick(term)}
-                  >
-                    <span>{term}</span>
+                {searchHistory.map((term) => (
+                  <div key={term} className="inline-flex items-center bg-zinc-800 text-zinc-200 text-sm rounded-full">
+                    <button onClick={() => search(term)} className="min-h-10 pl-4 pr-1 hover:text-white cursor-pointer">{term}</button>
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeFromSearchHistory(term);
-                      }}
-                      className="text-zinc-500 hover:text-red-500 transition p-0.5 rounded-full"
+                      onClick={() => removeFromSearchHistory(term)}
+                      aria-label={`Remove ${term}`}
+                      className="min-h-10 px-3 text-zinc-400 hover:text-red-400 cursor-pointer"
                     >
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
-                      </svg>
+                      ×
                     </button>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-zinc-500 italic mt-1">Your recent searches will appear here.</p>
+              <p className="text-sm text-zinc-400 italic mt-1">Your recent searches will appear here.</p>
             )}
           </div>
 
@@ -144,11 +132,11 @@ export default function SearchPage() {
             {recentlyViewed.length > 0 ? (
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mt-1">
                 {recentlyViewed.slice(0, 4).map((item) => (
-                  <MovieCard key={item.id} item={item} typeOverride={item.media_type} />
+                  <MovieCard key={refOf(item)} item={item} typeOverride={item.media_type} />
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-zinc-500 italic mt-1">Movies or shows you inspect will show here.</p>
+              <p className="text-sm text-zinc-400 italic mt-1">Titles you open will appear here.</p>
             )}
           </div>
         </div>
@@ -156,7 +144,7 @@ export default function SearchPage() {
         /* Results Section */
         <div className="flex flex-col gap-6">
           {/* Category Filter Tabs */}
-          {results.length > 0 && !isLoading && (
+          {results.length > 0 && !isWaiting && (
             <div className="flex justify-center border-b border-zinc-800 pb-px">
               <div className="flex gap-6 md:gap-8 text-sm font-bold tracking-wide">
                 {[
@@ -171,7 +159,7 @@ export default function SearchPage() {
                     className={`pb-2.5 transition relative cursor-pointer ${
                       selectedCategory === tab.id
                         ? 'text-white border-b-2 border-red-600'
-                        : 'text-zinc-500 hover:text-zinc-300'
+                        : 'text-zinc-400 hover:text-zinc-300'
                     }`}
                   >
                     {tab.label}
@@ -182,7 +170,7 @@ export default function SearchPage() {
           )}
 
           {/* Results Grid / Loading / Error states */}
-          {isLoading ? (
+          {isWaiting ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
               {Array.from({ length: 12 }).map((_, idx) => (
                 <SkeletonCard key={idx} />
@@ -193,21 +181,21 @@ export default function SearchPage() {
               <p className="text-red-500 font-semibold">Error retrieving search results. Please try again.</p>
             </div>
           ) : filteredResults.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 justify-items-center">
+            <div onClick={remember} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 justify-items-center">
               {filteredResults.map((item) => {
                 if (item.media_type === 'person') {
                   return <ActorCard key={item.id} actor={item} />;
                 }
-                return <MovieCard key={item.id} item={item} typeOverride={item.media_type} />;
+                return <MovieCard key={refOf(item)} item={item} typeOverride={item.media_type} />;
               })}
             </div>
           ) : (
-            <div className="text-center py-16 text-zinc-500">
-              <svg className="w-12 h-12 mx-auto text-zinc-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="text-center py-16 text-zinc-400">
+              <svg className="w-12 h-12 mx-auto text-zinc-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <h3 className="text-lg font-bold text-zinc-400">No results found</h3>
-              <p className="text-sm text-zinc-500 max-w-xs mx-auto mt-1">
+              <p className="text-sm text-zinc-400 max-w-xs mx-auto mt-1">
                 Try checking for typos or searching for a different keyword.
               </p>
             </div>

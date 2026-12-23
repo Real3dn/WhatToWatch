@@ -1,4 +1,3 @@
-import React from 'react';
 
 /**
  * RatingBadge displays TMDB vote average values with color indicators

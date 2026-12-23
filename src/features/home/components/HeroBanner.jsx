@@ -29,14 +29,14 @@ export default function HeroBanner({ movie, isLoading }) {
   if (!movie) return null;
 
   const { title, overview, backdrop_path, id, vote_average, release_date } = movie;
-  const backdropUrl = getImageUrl(backdrop_path, 'original');
+  const backdropUrl = getImageUrl(backdrop_path, 'w1280');
   const releaseYear = release_date ? new Date(release_date).getFullYear() : '';
 
   const markItem = { ...movie, media_type: 'movie' };
   const inWatchLater = isMarked('watchLater', markItem);
 
   return (
-    <div className="relative h-[65vh] md:h-[80vh] w-full overflow-hidden select-none">
+    <div className="relative h-[65vh] md:h-[80vh] w-full overflow-hidden">
       {/* Background Poster/Backdrop Image with Gradient Overlays */}
       <div className="absolute inset-0 z-0">
         {backdropUrl ? (
@@ -77,10 +77,7 @@ export default function HeroBanner({ movie, isLoading }) {
             to={`/movie/${id}`}
             className="flex items-center justify-center gap-2 bg-white text-zinc-950 hover:bg-zinc-200 transition font-bold py-2.5 px-6 rounded-md shadow-md text-sm md:text-base cursor-pointer"
           >
-            <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-            Play Trailer
+            See details
           </Link>
           
           <button

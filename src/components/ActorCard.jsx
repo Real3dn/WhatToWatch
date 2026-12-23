@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { getImageUrl } from '../config/tmdb';
 
@@ -28,7 +27,7 @@ export default function ActorCard({ actor }) {
             className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-3 bg-zinc-900 text-zinc-500">
+          <div className="w-full h-full flex flex-col items-center justify-center p-3 bg-zinc-900 text-zinc-400">
             <svg className="w-8 h-8 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
@@ -46,7 +45,7 @@ export default function ActorCard({ actor }) {
             as {character}
           </p>
         ) : knownFor ? (
-          <p className="text-[11px] text-zinc-500 line-clamp-1 mt-0.5" title={knownFor}>
+          <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5" title={knownFor}>
             {knownFor}
           </p>
         ) : null}
