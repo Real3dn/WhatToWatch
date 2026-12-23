@@ -9,6 +9,9 @@ export function useRtScore(mediaType, id) {
     queryKey: ['rtScore', mediaType, id],
     queryFn: () => getRtScore(mediaType, id),
     enabled: !!id,
+    // When busy, Wikidata refuses requests for about 10 seconds. Cards that fail together retry in one request.
+    retry: 3,
+    retryDelay: (attempt) => 11_000 * (attempt + 1),
     staleTime: DAY,
     gcTime: DAY,
   });
