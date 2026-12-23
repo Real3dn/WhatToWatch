@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
+import { useMarks } from '../hooks/useMarks';
 import { getImageUrl } from '../config/tmdb';
 import RatingBadge from './RatingBadge';
 
@@ -10,7 +11,8 @@ import RatingBadge from './RatingBadge';
  * @param {string} typeOverride - Override the media type detection (e.g. 'movie' or 'tv')
  */
 export default function MovieCard({ item, typeOverride }) {
-  const { addFavorite, removeFavorite, isFavorite, addToWatchlist, removeFromWatchlist, isInWatchlist, addToRecentlyViewed } = useAppStore();
+  const { addFavorite, removeFavorite, isFavorite, addToRecentlyViewed } = useAppStore();
+  const { isMarked, toggleMark } = useMarks();
 
   if (!item) return null;
 
@@ -21,7 +23,9 @@ export default function MovieCard({ item, typeOverride }) {
   const posterUrl = getImageUrl(item.poster_path, 'w342');
 
   const isFav = isFavorite(item.id);
-  const inWatch = isInWatchlist(item.id);
+  const markItem = { ...item, media_type: mediaType };
+  const inWatch = isMarked('watchLater', markItem);
+  const isWatched = isMarked('watched', markItem);
 
   // Compute a dynamic but deterministic Rotten Tomatoes score based on the movie details
   const rtRating = item.vote_average
@@ -47,23 +51,10 @@ export default function MovieCard({ item, typeOverride }) {
     }
   };
 
-  const handleWatchlistToggle = (e) => {
+  const handleMarkToggle = (e, list) => {
     e.preventDefault();
     e.stopPropagation();
-    if (inWatch) {
-      removeFromWatchlist(item.id);
-    } else {
-      addToWatchlist({
-        id: item.id,
-        title: item.title,
-        name: item.name,
-        poster_path: item.poster_path,
-        media_type: mediaType,
-        vote_average: item.vote_average,
-        release_date: item.release_date,
-        first_air_date: item.first_air_date,
-      });
-    }
+    toggleMark(list, markItem);
   };
 
   const handleCardClick = () => {
@@ -104,21 +95,40 @@ export default function MovieCard({ item, typeOverride }) {
           </div>
         )}
 
+        {isWatched && (
+          <span className="absolute top-2 left-2 bg-green-600 text-white text-[10px] font-bold rounded px-1.5 py-0.5">
+            ✓ Watched
+          </span>
+        )}
+
         {/* Hover info overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3 gap-2">
           {/* Quick buttons action panel */}
           <div className="flex gap-2 justify-end mb-1">
             <button
-              onClick={handleWatchlistToggle}
+              onClick={(e) => handleMarkToggle(e, 'watchLater')}
               className={`p-1.5 rounded-full border transition-all duration-200 ${
                 inWatch
                   ? 'bg-yellow-500 border-yellow-500 text-black hover:bg-yellow-600 hover:border-yellow-600'
                   : 'bg-zinc-900/80 border-zinc-600 text-white hover:bg-zinc-800 hover:border-white'
               }`}
-              title={inWatch ? 'Remove from Watchlist' : 'Add to Watchlist'}
+              title={inWatch ? 'Remove from Watch Later' : 'Watch Later'}
             >
               <svg className="w-4 h-4" fill={inWatch ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+            </button>
+            <button
+              onClick={(e) => handleMarkToggle(e, 'watched')}
+              className={`p-1.5 rounded-full border transition-all duration-200 ${
+                isWatched
+                  ? 'bg-green-600 border-green-600 text-white hover:bg-green-700 hover:border-green-700'
+                  : 'bg-zinc-900/80 border-zinc-600 text-white hover:bg-zinc-800 hover:border-white'
+              }`}
+              title={isWatched ? 'Mark as not watched' : 'Mark as watched'}
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
               </svg>
             </button>
             <button

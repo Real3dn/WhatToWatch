@@ -5,7 +5,7 @@ export const useAppStore = create(
   persist(
     (set, get) => ({
       favorites: [], // list of movie/tv objects: { id, title, name, poster_path, media_type, vote_average, release_date, first_air_date }
-      watchlist: [], // list of movie/tv objects: { id, title, name, poster_path, media_type, vote_average, release_date, first_air_date }
+      watchlist: [], // old private list, read only so it can be moved to the shared one (see useMarks). Items: movie/tv objects: { id, title, name, poster_path, media_type, vote_average, release_date, first_air_date }
       recentlyViewed: [], // list of movie/tv objects: { id, title, name, poster_path, media_type, vote_average }
       searchHistory: [], // list of search terms (strings)
 
@@ -21,20 +21,6 @@ export const useAppStore = create(
       },
       isFavorite: (id) => {
         return get().favorites.some((f) => f.id === id);
-      },
-
-      // Watchlist Actions
-      addToWatchlist: (item) => {
-        const watchlist = get().watchlist;
-        if (!watchlist.some((w) => w.id === item.id)) {
-          set({ watchlist: [item, ...watchlist] });
-        }
-      },
-      removeFromWatchlist: (id) => {
-        set({ watchlist: get().watchlist.filter((w) => w.id !== id) });
-      },
-      isInWatchlist: (id) => {
-        return get().watchlist.some((w) => w.id === id);
       },
 
       // Recently Viewed Actions

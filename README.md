@@ -40,3 +40,15 @@ A premium Netflix-inspired Movie Discovery web application built with React, Vit
    ```bash
    npm run build
    ```
+
+## Shared lists (Watch Later / Watched)
+
+Everyone sees the same two lists. Reading is public; changing them needs a passcode.
+`api/marks.js` runs as a Vercel Function and stores the lists in Upstash Redis.
+
+1. In the Vercel project, open **Storage** and add **Upstash Redis** (free plan). This sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. Under **Settings > Environment Variables**, add `MARKS_PASSCODE` with a long passphrase to give your friends.
+3. Redeploy.
+
+To use the lists with `npm run dev`, put the same three variables in `.env.local`.
+Never start their names with `VITE_`: that would publish them in the browser code.

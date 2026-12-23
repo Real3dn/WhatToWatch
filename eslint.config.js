@@ -23,4 +23,8 @@ export default defineConfig([
       'react-hooks/set-state-in-effect': 'off',
     },
   },
+  {
+    files: ['api/**/*.js', 'test/**/*.js', 'vite.config.js'],
+    languageOptions: { globals: globals.node },
+  },
 ])

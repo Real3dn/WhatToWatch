@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { getImageUrl } from '../../../config/tmdb';
-import { useAppStore } from '../../../store/useAppStore';
+import { useMarks } from '../../../hooks/useMarks';
 import RatingBadge from '../../../components/RatingBadge';
 
 /**
@@ -9,7 +9,7 @@ import RatingBadge from '../../../components/RatingBadge';
  * @param {boolean} isLoading - Loading status for skeleton view
  */
 export default function HeroBanner({ movie, isLoading }) {
-  const { addToWatchlist, removeFromWatchlist, isInWatchlist } = useAppStore();
+  const { isMarked, toggleMark } = useMarks();
 
   if (isLoading) {
     return (
@@ -31,22 +31,8 @@ export default function HeroBanner({ movie, isLoading }) {
   const backdropUrl = getImageUrl(backdrop_path, 'original');
   const releaseYear = release_date ? new Date(release_date).getFullYear() : '';
 
-  const inWatchlist = isInWatchlist(id);
-
-  const handleWatchlistToggle = () => {
-    if (inWatchlist) {
-      removeFromWatchlist(id);
-    } else {
-      addToWatchlist({
-        id,
-        title,
-        poster_path: movie.poster_path,
-        media_type: 'movie',
-        vote_average,
-        release_date,
-      });
-    }
-  };
+  const markItem = { ...movie, media_type: 'movie' };
+  const inWatchLater = isMarked('watchLater', markItem);
 
   return (
     <div className="relative h-[65vh] md:h-[80vh] w-full overflow-hidden select-none">
@@ -96,26 +82,26 @@ export default function HeroBanner({ movie, isLoading }) {
           </Link>
           
           <button
-            onClick={handleWatchlistToggle}
+            onClick={() => toggleMark('watchLater', markItem)}
             className={`flex items-center justify-center gap-2 font-bold py-2.5 px-6 rounded-md text-sm md:text-base border cursor-pointer transition-all duration-200 ${
-              inWatchlist
+              inWatchLater
                 ? 'bg-zinc-800/80 hover:bg-zinc-700/80 text-yellow-500 border-zinc-700'
                 : 'bg-zinc-900/60 hover:bg-zinc-800/60 text-white border-zinc-500 hover:border-white'
             }`}
           >
-            {inWatchlist ? (
+            {inWatchLater ? (
               <>
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
                 </svg>
-                In Watchlist
+                In Watch Later
               </>
             ) : (
               <>
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
                 </svg>
-                Add Watchlist
+                Watch Later
               </>
             )}
           </button>

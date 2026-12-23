@@ -5,6 +5,7 @@ import { tmdbService } from '../../../services/tmdbService';
 import { getImageUrl } from '../../../config/tmdb';
 import { useAppStore } from '../../../store/useAppStore';
 import { omdbService } from '../../../services/omdbService';
+import MarkButton from '../../../components/MarkButton';
 import RatingBadge from '../../../components/RatingBadge';
 import GenreBadge from '../../../components/GenreBadge';
 import ActorCard from '../../../components/ActorCard';
@@ -19,7 +20,7 @@ export default function MovieDetailPage() {
   const { id } = useParams();
   const [isTrailerOpen, setIsTrailerOpen] = useState(false);
 
-  const { addFavorite, removeFavorite, isFavorite, addToWatchlist, removeFromWatchlist, isInWatchlist, addToRecentlyViewed } = useAppStore();
+  const { addFavorite, removeFavorite, isFavorite, addToRecentlyViewed } = useAppStore();
 
   // Fetch Movie details via TanStack Query
   const { data: movie, isLoading, isError } = useQuery({
@@ -117,28 +118,12 @@ export default function MovieDetailPage() {
   const trailerKey = trailerVideo?.key || '';
 
   const isFav = isFavorite(movie.id);
-  const inWatchlist = isInWatchlist(movie.id);
 
   const handleFavoriteToggle = () => {
     if (isFav) {
       removeFavorite(movie.id);
     } else {
       addFavorite({
-        id: movie.id,
-        title: movie.title,
-        poster_path: movie.poster_path,
-        media_type: 'movie',
-        vote_average: movie.vote_average,
-        release_date: movie.release_date,
-      });
-    }
-  };
-
-  const handleWatchlistToggle = () => {
-    if (inWatchlist) {
-      removeFromWatchlist(movie.id);
-    } else {
-      addToWatchlist({
         id: movie.id,
         title: movie.title,
         poster_path: movie.poster_path,
@@ -181,22 +166,11 @@ export default function MovieDetailPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-xs font-bold tracking-wide">
-            <button
-              onClick={handleWatchlistToggle}
-              className={`w-full py-2.5 px-3 rounded-lg border transition cursor-pointer flex items-center justify-center gap-1.5 ${
-                inWatchlist
-                  ? 'bg-yellow-500/10 border-yellow-500 text-yellow-500'
-                  : 'bg-zinc-900/80 border-zinc-700 text-zinc-300 hover:text-white'
-              }`}
-            >
-              <svg className="w-4 h-4" fill={inWatchlist ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-              </svg>
-              Watchlist
-            </button>
+            <MarkButton list="watchLater" item={{ ...movie, media_type: 'movie' }} />
+            <MarkButton list="watched" item={{ ...movie, media_type: 'movie' }} />
             <button
               onClick={handleFavoriteToggle}
-              className={`w-full py-2.5 px-3 rounded-lg border transition cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`col-span-2 w-full py-2.5 px-3 rounded-lg border transition cursor-pointer flex items-center justify-center gap-1.5 ${
                 isFav
                   ? 'bg-red-600 border-red-600 text-white shadow-md'
                   : 'bg-zinc-900/80 border-zinc-700 text-zinc-300 hover:text-white'

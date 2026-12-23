@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
+import { useMarks } from '../hooks/useMarks';
 
 export default function MainLayout() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -9,7 +10,7 @@ export default function MainLayout() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const watchlistCount = useAppStore((state) => state.watchlist.length);
+  const watchLaterCount = useMarks().watchLater.length;
   const favoritesCount = useAppStore((state) => state.favorites.length);
 
   // Monitor scroll height to apply Netflix-style solid background on navbar
@@ -111,14 +112,14 @@ export default function MainLayout() {
             )}
           </Link>
 
-          {/* Watchlist Link */}
-          <Link to="/watchlist" className="relative p-2 text-zinc-300 hover:text-yellow-500 transition-colors duration-200" title="Watchlist">
+          {/* Shared lists link */}
+          <Link to="/watchlist" className="relative p-2 text-zinc-300 hover:text-yellow-500 transition-colors duration-200" title="Our Lists">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
             </svg>
-            {watchlistCount > 0 && (
+            {watchLaterCount > 0 && (
               <span className="absolute top-0 right-0 bg-yellow-600 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
-                {watchlistCount}
+                {watchLaterCount}
               </span>
             )}
           </Link>
@@ -174,7 +175,7 @@ export default function MainLayout() {
               Favorites ({favoritesCount})
             </Link>
             <Link to="/watchlist" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-2 text-zinc-400 hover:text-yellow-500">
-              Watchlist ({watchlistCount})
+              Watch Later ({watchLaterCount})
             </Link>
           </div>
         </div>
@@ -191,7 +192,7 @@ export default function MainLayout() {
           <p>© {new Date().getFullYear()} Real3dn What To Watch. Powered by TMDB API. Built with React & Tailwind CSS.</p>
           <div className="flex gap-4">
             <Link to="/favorites" className="hover:text-white transition">Favorites</Link>
-            <Link to="/watchlist" className="hover:text-white transition">Watchlist</Link>
+            <Link to="/watchlist" className="hover:text-white transition">Our Lists</Link>
             <Link to="/genres" className="hover:text-white transition">Browse</Link>
           </div>
         </div>

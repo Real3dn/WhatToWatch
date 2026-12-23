@@ -1,49 +1,84 @@
-import React from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppStore } from '../../../store/useAppStore';
+import { useMarks } from '../../../hooks/useMarks';
 import MovieCard from '../../../components/MovieCard';
 
-/**
- * WatchlistPage renders user watchlists from local Zustand store.
- */
-export default function WatchlistPage() {
-  const watchlist = useAppStore((state) => state.watchlist);
-
+function Section({ title, items, empty }) {
   return (
-    <div className="container mx-auto px-4 md:px-12 py-8 min-h-[70vh] flex flex-col gap-6 select-none">
-      <div className="border-b border-zinc-800 pb-4">
-        <h1 className="text-3xl font-black tracking-tight text-white uppercase border-l-4 border-red-600 pl-2">
-          My Watchlist
-        </h1>
-        <p className="text-sm text-zinc-400 mt-1">Titles you plan to watch later.</p>
-      </div>
-
-      {watchlist.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 justify-items-center">
-          {watchlist.map((item) => (
-            <MovieCard key={item.id} item={item} typeOverride={item.media_type} />
+    <section className="flex flex-col gap-4">
+      <h2 className="text-xl font-bold text-white">
+        {title} <span className="text-zinc-500 text-base">({items.length})</span>
+      </h2>
+      {items.length > 0 ? (
+        <div className="flex flex-wrap gap-4 md:gap-6">
+          {items.map((item) => (
+            <MovieCard key={`${item.media_type}:${item.id}`} item={item} typeOverride={item.media_type} />
           ))}
         </div>
       ) : (
-        <div className="text-center py-20 text-zinc-500 max-w-sm mx-auto flex flex-col items-center gap-4">
-          <div className="p-4 bg-zinc-950 rounded-full border border-zinc-850">
-            <svg className="w-10 h-10 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-            </svg>
-          </div>
-          <div>
-            <h3 className="text-lg font-bold text-zinc-400">Your Watchlist is empty</h3>
-            <p className="text-xs text-zinc-500 mt-1 leading-relaxed">
-              Find movies or TV shows you want to watch and click "Add to Watchlist" to save them here.
-            </p>
-          </div>
-          <Link
-            to="/"
-            className="mt-2 bg-red-600 hover:bg-red-700 text-white text-sm font-bold py-2 px-6 rounded-md transition duration-200"
-          >
-            Find Something To Watch
-          </Link>
-        </div>
+        <p className="text-sm text-zinc-500 py-6">{empty}</p>
+      )}
+    </section>
+  );
+}
+
+/**
+ * WatchlistPage renders the "watch later" and "watched" lists shared by everyone.
+ */
+export default function WatchlistPage() {
+  const { watchLater, watched, isLoading, isError, isMarked, setMark } = useMarks();
+  const [isImporting, setIsImporting] = useState(false);
+
+  // Titles saved in this browser before the list became shared
+  const oldItems = useAppStore((state) => state.watchlist).filter(
+    (item) => !isMarked('watchLater', item) && !isMarked('watched', item)
+  );
+
+  const shareOldItems = async () => {
+    setIsImporting(true);
+    for (const item of oldItems) {
+      if (!(await setMark('watchLater', item, true))) break;
+    }
+    setIsImporting(false);
+  };
+
+  return (
+    <div className="container mx-auto px-4 md:px-12 py-8 min-h-[70vh] flex flex-col gap-8 select-none">
+      <div className="border-b border-zinc-800 pb-4">
+        <h1 className="text-3xl font-black tracking-tight text-white uppercase border-l-4 border-red-600 pl-2">
+          Our Lists
+        </h1>
+        <p className="text-sm text-zinc-400 mt-1">Shared with everyone who uses this site.</p>
+      </div>
+
+      {isLoading && <p className="text-zinc-400">Loading shared lists...</p>}
+      {isError && <p className="text-red-400">The shared lists could not be loaded. Please try again later.</p>}
+
+      {!isLoading && !isError && (
+        <>
+          {oldItems.length > 0 && (
+            <div className="flex flex-wrap items-center gap-4 bg-zinc-950 border border-zinc-800 rounded-lg p-4 text-sm text-zinc-300">
+              <span>
+                {oldItems.length} title{oldItems.length === 1 ? '' : 's'} from your old private watchlist can be added to the shared list.
+              </span>
+              <button
+                onClick={shareOldItems}
+                disabled={isImporting}
+                className="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold py-2 px-4 rounded-md transition cursor-pointer"
+              >
+                {isImporting ? 'Adding...' : 'Share with everyone'}
+              </button>
+            </div>
+          )}
+          <Section title="Watch Later" items={watchLater} empty="Nothing here yet. Open a title and choose Watch Later." />
+          <Section title="Watched" items={watched} empty="Nothing marked as watched yet." />
+          {watchLater.length + watched.length === 0 && (
+            <Link to="/" className="self-start bg-red-600 hover:bg-red-700 text-white text-sm font-bold py-2 px-6 rounded-md transition duration-200">
+              Find Something To Watch
+            </Link>
+          )}
+        </>
       )}
     </div>
   );

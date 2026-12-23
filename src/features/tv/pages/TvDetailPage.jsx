@@ -5,6 +5,7 @@ import { tmdbService } from '../../../services/tmdbService';
 import { getImageUrl } from '../../../config/tmdb';
 import { useAppStore } from '../../../store/useAppStore';
 import { omdbService } from '../../../services/omdbService';
+import MarkButton from '../../../components/MarkButton';
 import RatingBadge from '../../../components/RatingBadge';
 import GenreBadge from '../../../components/GenreBadge';
 import ActorCard from '../../../components/ActorCard';
@@ -19,7 +20,7 @@ export default function TvDetailPage() {
   const { id } = useParams();
   const [isTrailerOpen, setIsTrailerOpen] = useState(false);
 
-  const { addFavorite, removeFavorite, isFavorite, addToWatchlist, removeFromWatchlist, isInWatchlist, addToRecentlyViewed } = useAppStore();
+  const { addFavorite, removeFavorite, isFavorite, addToRecentlyViewed } = useAppStore();
 
   // Fetch TV Details using TanStack Query
   const { data: tv, isLoading, isError } = useQuery({
@@ -103,28 +104,12 @@ export default function TvDetailPage() {
   const trailerKey = trailerVideo?.key || '';
 
   const isFav = isFavorite(tv.id);
-  const inWatchlist = isInWatchlist(tv.id);
 
   const handleFavoriteToggle = () => {
     if (isFav) {
       removeFavorite(tv.id);
     } else {
       addFavorite({
-        id: tv.id,
-        name: tv.name,
-        poster_path: tv.poster_path,
-        media_type: 'tv',
-        vote_average: tv.vote_average,
-        first_air_date: tv.first_air_date,
-      });
-    }
-  };
-
-  const handleWatchlistToggle = () => {
-    if (inWatchlist) {
-      removeFromWatchlist(tv.id);
-    } else {
-      addToWatchlist({
         id: tv.id,
         name: tv.name,
         poster_path: tv.poster_path,
@@ -167,22 +152,11 @@ export default function TvDetailPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-xs font-bold tracking-wide">
-            <button
-              onClick={handleWatchlistToggle}
-              className={`w-full py-2.5 px-3 rounded-lg border transition cursor-pointer flex items-center justify-center gap-1.5 ${
-                inWatchlist
-                  ? 'bg-yellow-500/10 border-yellow-500 text-yellow-500'
-                  : 'bg-zinc-900/80 border-zinc-700 text-zinc-300 hover:text-white'
-              }`}
-            >
-              <svg className="w-4 h-4" fill={inWatchlist ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-              </svg>
-              Watchlist
-            </button>
+            <MarkButton list="watchLater" item={{ ...tv, media_type: 'tv' }} />
+            <MarkButton list="watched" item={{ ...tv, media_type: 'tv' }} />
             <button
               onClick={handleFavoriteToggle}
-              className={`w-full py-2.5 px-3 rounded-lg border transition cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`col-span-2 w-full py-2.5 px-3 rounded-lg border transition cursor-pointer flex items-center justify-center gap-1.5 ${
                 isFav
                   ? 'bg-red-600 border-red-600 text-white shadow-md'
                   : 'bg-zinc-900/80 border-zinc-700 text-zinc-300 hover:text-white'
