@@ -5,6 +5,7 @@ A site for friends who can't agree on a film. Browse films and series, put the g
 ## Features
 
 - **Decide**: everyone votes on the shared Watch Later list from their own phone. Results update within seconds. Tick who is watching tonight, then draw one of the titles everyone wants.
+- **Available**: only the titles we already have, by type, genre and decade.
 - **Our Lists**: Watch Later and Watched, shared by everyone who uses the site.
 - **Discover**: filter by genre, year, rating and original language. The filters are in the address, so you can send someone a link to them.
 - **Search**: films, series and people.
@@ -56,6 +57,10 @@ If no source has a score, none is shown. Most series have no Rotten Tomatoes sco
 Titles listed in `public/library.json` get an "Available" badge. The private what-to-watch-admin app
 writes that file. It holds only TMDB IDs and episode counts, and everyone who opens the site can read it.
 
+The **Available** page needs names and posters too, so `availableCards.js` asks TMDB for them each time the site is
+built. If TMDB can't be reached, the build stops and the old site stays online. After changing `library.json`,
+commit and push it to update the page.
+
 ## Shared lists and votes
 
 Everyone sees the same two lists. Reading is public; changing them or voting needs a passcode.
@@ -78,6 +83,7 @@ Never start their names with `VITE_`: that would publish them in the browser cod
 
 ```
 api/marks.js                 Shared lists and votes (runs on the server)
+availableCards.js            Collects the Available page's titles during the build
 src/features/decide/         Voting page; ranking.js decides the order
 src/features/discover/       Filters; discoverParams.js turns them into a TMDB request
 src/features/movies|tv|...   One folder for each kind of page

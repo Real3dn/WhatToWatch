@@ -2,6 +2,8 @@ import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { tmdbService } from '../../../services/tmdbService';
 import InfiniteGrid from '../../../components/InfiniteGrid';
+import Choice from '../../../components/Choice';
+import Filter from '../../../components/Filter';
 import GenreBadge from '../../../components/GenreBadge';
 import PageHeader from '../../../components/PageHeader';
 import { usePageTitle } from '../../../hooks/usePageTitle';
@@ -13,21 +15,6 @@ const LANGUAGES = {
   ar: 'Arabic', zh: 'Chinese', en: 'English', fr: 'French', de: 'German', hi: 'Hindi', it: 'Italian',
   ja: 'Japanese', ko: 'Korean', ku: 'Kurdish', fa: 'Persian', es: 'Spanish', tr: 'Turkish',
 };
-
-function Filter({ label, value, onChange, children }) {
-  return (
-    <label className="flex flex-col gap-1.5 text-xs font-semibold text-zinc-300">
-      {label}
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="min-h-11 bg-zinc-900 border border-zinc-600 text-white text-sm font-normal px-3 rounded focus:outline-none focus:border-red-500"
-      >
-        {children}
-      </select>
-    </label>
-  );
-}
 
 /** Browse by genre, year, rating and language. The filters are in the address, so they can be shared and linked to. */
 export default function GenresPage() {
@@ -60,20 +47,7 @@ export default function GenresPage() {
     <div className="container mx-auto px-4 md:px-12 py-8 flex flex-col gap-6">
       <PageHeader title="Discover">Films and series by genre, year, rating and language.</PageHeader>
 
-      <div className="flex gap-2">
-        {[['movie', 'Movies'], ['tv', 'TV Shows']].map(([type, label]) => (
-          <button
-            key={type}
-            onClick={() => setType(type)}
-            aria-pressed={mediaType === type}
-            className={`min-h-11 px-5 rounded-md text-sm font-bold cursor-pointer transition-colors ${
-              mediaType === type ? 'bg-red-600 text-white' : 'bg-zinc-800 text-zinc-300 hover:text-white'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <Choice options={{ movie: 'Movies', tv: 'TV Shows' }} value={mediaType} onChange={setType} />
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 items-end">
         <Filter label="Sort by" value={filters.sort ?? ''} onChange={(v) => setFilter('sort', v)}>

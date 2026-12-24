@@ -43,6 +43,7 @@ export default function MainLayout() {
 
   const navLinks = [
     { to: '/', label: 'Home' },
+    { to: '/available', label: 'Available' },
     { to: '/trending', label: 'Trending' },
     { to: '/popular', label: 'Popular' },
     { to: '/top-rated', label: 'Top Rated' },
@@ -65,7 +66,7 @@ export default function MainLayout() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden xl:flex items-center gap-5 text-sm font-medium text-zinc-300">
+          <nav className="hidden xl:flex items-center gap-4 text-sm font-medium text-zinc-300">
             {navLinks.map((link) => (
               <NavLink
                 key={link.to}
@@ -92,7 +93,7 @@ export default function MainLayout() {
               aria-label="Search titles and people"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-zinc-900/80 border border-zinc-700 text-sm rounded-full py-1.5 pl-4 pr-10 focus:outline-none focus:border-red-600 focus:bg-zinc-900 transition-all duration-300 w-48 focus:w-64"
+              className="bg-zinc-900/80 border border-zinc-700 text-sm rounded-full py-1.5 pl-4 pr-10 focus:outline-none focus:border-red-600 focus:bg-zinc-900 transition-all duration-300 w-36 focus:w-48 2xl:w-48 2xl:focus:w-64"
             />
             <button type="submit" aria-label="Search" className="absolute right-3 top-2 text-zinc-400 hover:text-white">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

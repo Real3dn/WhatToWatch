@@ -8,6 +8,7 @@ const GRID = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:g
 
 /**
  * A grid of posters that loads more while scrolling.
+ * @param {string} mediaType - 'movie' or 'tv', or leave it out when each item has its own media_type
  * @param {function} getPage - (page number) => TMDB answer with results, page and total_pages
  */
 export default function InfiniteGrid({ queryKey, getPage, mediaType }) {
@@ -40,13 +41,14 @@ export default function InfiniteGrid({ queryKey, getPage, mediaType }) {
   }
 
   // A title can move to the next page while you scroll, so TMDB sometimes sends it twice
-  const items = [...new Map(data.pages.flatMap((page) => page.results).map((item) => [item.id, item])).values()];
+  const keyOf = (item) => `${mediaType ?? item.media_type}:${item.id}`;
+  const items = [...new Map(data.pages.flatMap((page) => page.results).map((item) => [keyOf(item), item])).values()];
   if (items.length === 0) {
-    return <p className="text-center py-16 text-zinc-300">No titles match these filters. Try another year, rating or language.</p>;
+    return <p className="text-center py-16 text-zinc-300">No titles match these filters. Try removing one.</p>;
   }
   return (
     <>
-      <div className={GRID}>{items.map((item) => <MovieCard key={item.id} item={item} typeOverride={mediaType} />)}</div>
+      <div className={GRID}>{items.map((item) => <MovieCard key={keyOf(item)} item={item} typeOverride={mediaType} />)}</div>
       <div ref={endRef}>{isFetchingNextPage && <Spinner className="py-8" />}</div>
     </>
   );

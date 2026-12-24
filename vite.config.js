@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { availablePlugin } from './availableCards.js'
 
 // On Vercel, api/marks.js runs as a function. This runs the same file during `npm run dev`.
 const marksApi = (mode) => ({
@@ -29,6 +30,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     tailwindcss(),
     marksApi(mode),
+    availablePlugin(loadEnv(mode, process.cwd(), 'VITE_')),
   ],
   server: {
     host: true,

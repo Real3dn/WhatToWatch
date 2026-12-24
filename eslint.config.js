@@ -24,7 +24,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['api/**/*.js', 'test/**/*.js', 'vite.config.js'],
+    files: ['api/**/*.js', 'test/**/*.js', 'vite.config.js', 'availableCards.js'],
     languageOptions: { globals: globals.node },
   },
 ])

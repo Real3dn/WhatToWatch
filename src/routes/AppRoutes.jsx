@@ -11,6 +11,7 @@ const ActorDetailPage = lazy(() => import('../features/actors/pages/ActorDetailP
 const SearchPage = lazy(() => import('../features/search/pages/SearchPage'));
 const GenresPage = lazy(() => import('../features/discover/pages/GenresPage'));
 const FeedPage = lazy(() => import('../features/movies/pages/FeedPage'));
+const AvailablePage = lazy(() => import('../features/available/AvailablePage'));
 const DecidePage = lazy(() => import('../features/decide/DecidePage'));
 const FavoritesPage = lazy(() => import('../features/list-manager/pages/FavoritesPage'));
 const WatchlistPage = lazy(() => import('../features/list-manager/pages/WatchlistPage'));
@@ -34,6 +35,7 @@ export default function AppRoutes() {
           <Route path="person/:id" element={<ActorDetailPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="genres" element={<GenresPage />} />
+          <Route path="available" element={<AvailablePage />} />
           <Route path="decide" element={<DecidePage />} />
           {FEEDS.map(({ path, ...feed }) => <Route key={path} path={path} element={<FeedPage {...feed} />} />)}
           <Route path="favorites" element={<FavoritesPage />} />
